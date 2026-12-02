@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      community_post_likes: {
+        Row: {
+          created_at: string
+          post_id: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_post_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          like_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          like_count?: number
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          like_count?: number
+        }
+        Relationships: []
+      }
       menu_items: {
         Row: {
           category: string
@@ -24,6 +73,7 @@ export type Database = {
           name: string
           price: number
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -50,6 +100,7 @@ export type Database = {
           updated_at: string
           whatsapp_number: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           updated_at?: string

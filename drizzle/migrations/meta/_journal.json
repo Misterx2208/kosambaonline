@@ -15,6 +15,13 @@
       "when": 1795396466874,
       "tag": "0001_limit_public_store_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796185540470,
+      "tag": "0002_community_notice_board",
+      "breakpoints": true
     }
   ]
 }
