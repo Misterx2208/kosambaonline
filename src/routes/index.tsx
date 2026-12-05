@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import breakfastPhoto from "@/assets/kosamba-breakfast.jpg";
 import { Button } from "@/components/ui/button";
+import { CommunityBoard } from "@/components/community-board";
 import { getPublicMenu } from "@/lib/kosamba.functions";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { items, whatsappNumber } = Route.useLoaderData();
+  const { items, whatsappNumber, posts } = Route.useLoaderData();
   const [cart, setCart] = useState<Cart>({});
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
@@ -91,37 +92,48 @@ function Index() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <header className="flex h-20 items-center justify-between border-b border-border">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 backdrop-blur-sm">
           <a href="/" className="flex items-center gap-2" aria-label="Online Kosamba home">
             <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Coffee className="size-5" /></span>
             <span className="font-display text-xl font-bold">Online Kosamba</span>
           </a>
-          <button onClick={() => setCheckoutOpen(true)} className="relative inline-flex size-10 items-center justify-center rounded-full border border-border transition-colors hover:bg-secondary" aria-label={`Open basket, ${itemCount} items`}>
-            <ShoppingBag className="size-5" />
-            {itemCount > 0 && <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">{itemCount}</span>}
-          </button>
+          <div className="flex items-center gap-5">
+            <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm font-medium sm:flex">
+              <a href="#menu" className="transition-colors hover:text-primary">Menu</a>
+              <a href="#community" className="transition-colors hover:text-primary">Community</a>
+            </nav>
+            <Button type="button" variant="outline" size="icon" className="relative" onClick={() => setCheckoutOpen(true)} aria-label={`Open basket, ${itemCount} items`}>
+              <ShoppingBag className="size-5" />
+              {itemCount > 0 && <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">{itemCount}</span>}
+            </Button>
+          </div>
         </header>
 
-        <section className="grid items-center gap-8 pb-14 pt-9 md:grid-cols-[1.02fr_0.98fr] md:gap-12 md:pb-20 md:pt-12">
-          <div className="order-2 md:order-1">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-primary">Fresh mornings, Kosamba style</p>
-            <h1 className="max-w-xl font-display text-5xl font-bold leading-[1.02] sm:text-6xl">Only <span className="text-primary">Breakfast</span></h1>
-            <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground">Home delivery 8:00 AM to 10:00 AM.</p>
-            <a href="#menu" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary">Explore the menu <ArrowRight className="size-4" /></a>
-          </div>
-          <div className="order-1 overflow-hidden rounded-2xl bg-secondary md:order-2">
-            <img src={breakfastPhoto} alt="Fresh poha and a glass of chai at Online Kosamba" width={1280} height={960} className="aspect-[4/3] h-full w-full object-cover" fetchPriority="high" />
+        <section className="relative isolate min-h-[31rem] overflow-hidden border-b border-border md:min-h-[36rem]">
+          <img src={breakfastPhoto} alt="Fresh poha and a glass of chai at Online Kosamba" width={1280} height={960} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+          <div aria-hidden="true" className="absolute inset-0 bg-foreground/55" />
+          <div className="relative mx-auto flex min-h-[31rem] max-w-7xl items-end px-5 pb-12 pt-16 sm:px-8 md:min-h-[36rem] md:pb-16">
+            <div className="max-w-3xl text-background">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-background/80">Fresh mornings, Kosamba style</p>
+              <h1 className="font-display text-6xl font-bold leading-none">Only Breakfast</h1>
+              <p className="mt-5 max-w-md text-base leading-7 text-background/90">Home delivery 8:00 AM to 10:00 AM.</p>
+              <Button asChild size="lg" className="mt-7">
+                <a href="#menu">Explore breakfast <ArrowRight /></a>
+              </Button>
+            </div>
           </div>
         </section>
 
         <section id="menu" className="border-t border-border pb-24 pt-10">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Made for your morning</p><h2 className="mt-2 font-display text-3xl font-bold">Breakfast menu</h2></div>
-            {categories.length > 0 && <div className="flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Breakfast categories"><button role="tab" aria-selected={currentCategory === ALL_ITEMS_CATEGORY} onClick={() => setSelectedCategory(ALL_ITEMS_CATEGORY)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${currentCategory === ALL_ITEMS_CATEGORY ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}>All items</button>{categories.map((category) => <button key={category} role="tab" aria-selected={currentCategory === category} onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${currentCategory === category ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}>{category}</button>)}</div>}
+            {categories.length > 0 && <div className="flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Breakfast categories"><Button type="button" role="tab" aria-selected={currentCategory === ALL_ITEMS_CATEGORY} variant={currentCategory === ALL_ITEMS_CATEGORY ? "default" : "secondary"} size="sm" className="shrink-0" onClick={() => setSelectedCategory(ALL_ITEMS_CATEGORY)}>All items</Button>{categories.map((category) => <Button key={category} type="button" role="tab" aria-selected={currentCategory === category} variant={currentCategory === category ? "default" : "secondary"} size="sm" className="shrink-0" onClick={() => setSelectedCategory(category)}>{category}</Button>)}</div>}
           </div>
           {categoryItems.length > 0 ? <div className="mt-7 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{categoryItems.map((item) => <article key={item.id} className="flex min-h-32 items-center justify-between gap-4 border-b border-border py-5"><div className="min-w-0"><h3 className="font-display text-lg font-semibold">{item.name}</h3><p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{item.description}</p><p className="mt-2 text-sm font-semibold">₹{item.price.toFixed(2)}</p></div><div className="flex shrink-0 items-center gap-2">{(cart[item.id] ?? 0) > 0 && <><Button size="icon" variant="outline" aria-label={`Remove one ${item.name}`} onClick={() => changeQuantity(item.id, -1)}><Minus /></Button><span className="min-w-5 text-center text-sm font-semibold">{cart[item.id]}</span></>}<Button size="icon" variant={(cart[item.id] ?? 0) > 0 ? "secondary" : "default"} aria-label={`Add ${item.name} to basket`} onClick={() => changeQuantity(item.id, 1)}><Plus /></Button></div></article>)}</div> : <div className="py-14 text-center text-muted-foreground">The menu is being prepared. Check back soon.</div>}
         </section>
       </div>
+
+      <CommunityBoard initialPosts={posts} />
 
       {itemCount > 0 && <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-4 backdrop-blur-sm"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-1 sm:px-7"><div><p className="text-sm font-semibold">{itemCount} {itemCount === 1 ? "item" : "items"}</p><p className="text-sm text-muted-foreground">₹{subtotal.toFixed(2)}</p></div><Button onClick={() => setCheckoutOpen(true)} className="min-w-40">Checkout <ArrowRight /></Button></div></div>}
 

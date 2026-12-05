@@ -7,6 +7,7 @@ import type { Database, Tables } from "@/integrations/supabase/types";
 import { managerPasswordMatches } from "@/lib/kosamba-security";
 
 type MenuItem = Tables<"menu_items">;
+type CommunityPost = Tables<"community_posts">;
 
 function getSessionConfig() {
   const password = process.env["SESSION_SECRET"];
@@ -57,13 +58,22 @@ export const getPublicMenu = createServerFn({ method: "GET" }).handler(async () 
       },
     },
   });
-  const [{ data: items, error: itemError }, { data: settings, error: settingsError }] =
+  const [
+    { data: items, error: itemError },
+    { data: settings, error: settingsError },
+    { data: posts, error: postsError },
+  ] =
     await Promise.all([
       supabasePublic.from("menu_items").select("*").eq("enabled", true).order("category").order("name"),
       supabasePublic.from("store_settings").select("whatsapp_number").eq("id", "main").maybeSingle(),
+      supabasePublic.from("community_posts").select("*").order("created_at", { ascending: false }),
     ]);
-  if (itemError || settingsError) throw new Error("Could not load the breakfast menu.");
-  return { items: (items ?? []) as MenuItem[], whatsappNumber: settings?.whatsapp_number ?? "" };
+  if (itemError || settingsError || postsError) throw new Error("Could not load the breakfast page.");
+  return {
+    items: (items ?? []) as MenuItem[],
+    whatsappNumber: settings?.whatsapp_number ?? "",
+    posts: (posts ?? []) as CommunityPost[],
+  };
 });
 
 export const unlockManager = createServerFn({ method: "POST" })
@@ -86,20 +96,26 @@ export const lockManager = createServerFn({ method: "POST" }).handler(async () =
 
 export const readManagerData = createServerFn({ method: "GET" }).handler(async () => {
   const session = await managerSession();
-  if (!session.data.unlocked) return { authorized: false as const, items: [], whatsappNumber: "" };
+  if (!session.data.unlocked) return { authorized: false as const, items: [], whatsappNumber: "", posts: [] };
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [{ data: items, error: itemError }, { data: settings, error: settingsError }] =
+  const [
+    { data: items, error: itemError },
+    { data: settings, error: settingsError },
+    { data: posts, error: postsError },
+  ] =
     await Promise.all([
       supabaseAdmin.from("menu_items").select("*").order("category").order("name"),
       supabaseAdmin.from("store_settings").select("whatsapp_number").eq("id", "main").maybeSingle(),
+      supabaseAdmin.from("community_posts").select("*").order("created_at", { ascending: false }),
     ]);
-  if (itemError || settingsError) throw new Error("Could not load the manager menu.");
+  if (itemError || settingsError || postsError) throw new Error("Could not load manager data.");
 
   return {
     authorized: true as const,
     items: (items ?? []) as MenuItem[],
     whatsappNumber: settings?.whatsapp_number ?? "",
+    posts: (posts ?? []) as CommunityPost[],
   };
 });
 
@@ -134,6 +150,17 @@ export const removeMenuItem = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("menu_items").delete().eq("id", data.id);
     if (error) throw new Error("Could not remove this menu item.");
+    return { ok: true as const };
+  });
+
+export const removeCommunityPost = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => idSchema.parse(input))
+  .handler(async ({ data }) => {
+    const session = await managerSession();
+    if (!session.data.unlocked) throw new Error("Manager access is locked.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("community_posts").delete().eq("id", data.id);
+    if (error) throw new Error("Could not remove this community post.");
     return { ok: true as const };
   });
 

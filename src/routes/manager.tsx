@@ -9,6 +9,7 @@ import {
   addMenuItem,
   lockManager,
   readManagerData,
+  removeCommunityPost,
   removeMenuItem,
   saveWhatsAppNumber,
   unlockManager,
@@ -17,6 +18,7 @@ import {
 import type { Tables } from "@/integrations/supabase/types";
 
 type MenuItem = Tables<"menu_items">;
+type CommunityPost = Tables<"community_posts">;
 type MenuDraft = Omit<MenuItem, "id" | "created_at">;
 
 const emptyDraft: MenuDraft = { name: "", description: "", category: "Breakfast", price: 0, enabled: true };
@@ -42,12 +44,14 @@ function ManagerPage() {
   const addItem = useServerFn(addMenuItem);
   const saveItem = useServerFn(updateMenuItem);
   const deleteItem = useServerFn(removeMenuItem);
+  const deletePost = useServerFn(removeCommunityPost);
   const saveNumber = useServerFn(saveWhatsAppNumber);
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState(false);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [number, setNumber] = useState("");
   const [draft, setDraft] = useState<MenuDraft>(emptyDraft);
   const [saving, setSaving] = useState(false);
@@ -59,6 +63,7 @@ function ManagerPage() {
     if (result.authorized) {
       setItems(result.items);
       setNumber(result.whatsappNumber);
+          setPosts(result.posts);
     }
     setChecking(false);
   }
@@ -72,6 +77,7 @@ function ManagerPage() {
         if (result.authorized) {
           setItems(result.items);
           setNumber(result.whatsappNumber);
+      setPosts(result.posts);
         }
       })
       .catch(() => {
@@ -159,6 +165,7 @@ function ManagerPage() {
     await lock();
     setAuthorized(false);
     setItems([]);
+    setPosts([]);
   }
 
   if (checking) return <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">Loading manager…</main>;
@@ -170,7 +177,7 @@ function ManagerPage() {
         <div className="mt-12 flex size-12 items-center justify-center rounded-full bg-secondary text-primary"><LockKeyhole className="size-5" /></div>
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.16em] text-primary">Online Kosamba</p>
         <h1 className="mt-2 font-display text-4xl font-bold">Manager access</h1>
-        <p className="mt-3 text-muted-foreground">Enter the manager password to edit the breakfast menu.</p>
+        <p className="mt-3 text-muted-foreground">Enter the manager password to manage the menu and notice board.</p>
         <form onSubmit={handleUnlock} className="mt-7 space-y-4">
           <label className="block text-sm font-medium" htmlFor="manager-password">Password</label>
           <Input id="manager-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} maxLength={128} required />
@@ -214,11 +221,37 @@ function ManagerPage() {
           <div className="divide-y divide-border">{items.map((item) => <ManagerItem key={item.id} item={item} onSave={handleUpdate} onToggle={(enabled) => handleUpdate(item, { enabled })} onRemove={handleRemove} />)}</div>
           {items.length === 0 && <p className="py-8 text-muted-foreground">No menu items yet.</p>}
         </section>
+        <section className="border-t border-border py-8">
+          <div className="mb-4 flex items-end justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Community board</p><h2 className="mt-1 font-display text-xl font-bold">Visitor posts <span className="font-sans text-sm font-normal text-muted-foreground">({posts.length})</span></h2></div></div>
+          <div className="divide-y divide-border">
+            {posts.map((post) => (
+              <article key={post.id} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="whitespace-pre-wrap break-words leading-6">{post.body}</p>
+                  <p className="mt-2 text-xs text-muted-foreground"><time dateTime={post.created_at}>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(post.created_at))}</time> · {post.like_count} {post.like_count === 1 ? "like" : "likes"}</p>
+                </div>
+                <Button type="button" size="icon" variant="ghost" aria-label="Remove community post" title="Remove community post" onClick={() => void handleRemovePost(post.id)}><Trash2 /></Button>
+              </article>
+            ))}
+          </div>
+          {posts.length === 0 && <p className="py-8 text-muted-foreground">No community posts yet.</p>}
+        </section>
         {message && <p aria-live="polite" className="fixed bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-md border border-border bg-background px-4 py-3 text-sm shadow-lg">{message}</p>}
       </div>
     </main>
   );
 }
+
+  async function handleRemovePost(id: string) {
+    if (!window.confirm("Remove this community post?")) return;
+    try {
+      await deletePost({ data: { id } });
+      setPosts((current) => current.filter((post) => post.id !== id));
+      setMessage("Community post removed.");
+    } catch {
+      setMessage("Could not remove this community post.");
+    }
+  }
 
 function ManagerItem({ item, onSave, onToggle, onRemove }: {
   item: MenuItem;
