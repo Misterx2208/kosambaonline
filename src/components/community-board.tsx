@@ -182,7 +182,7 @@ export function CommunityBoard({ initialPosts }: { initialPosts: CommunityPost[]
                         variant={liked ? "secondary" : "ghost"}
                         aria-label={`${liked ? "Liked" : "Like"} post, ${post.like_count} likes`}
                         aria-pressed={liked}
-                        disabled={!visitorId || Boolean(likingPostId)}
+                        disabled={!visitorId || liked || Boolean(likingPostId)}
                         onClick={() => void handleLike(post)}
                       >
                         <Heart className={liked ? "fill-current" : ""} />

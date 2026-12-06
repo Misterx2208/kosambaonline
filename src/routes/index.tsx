@@ -19,10 +19,10 @@ export const Route = createFileRoute("/")({
   loader: () => getPublicMenu(),
   head: () => ({
     meta: [
-      { title: "Online Kosamba | Breakfast, Made Fresh" },
-      { name: "description", content: "Order fresh Kosamba breakfast favourites, chai and coffee. Pick your breakfast and send your order on WhatsApp." },
-      { property: "og:title", content: "Online Kosamba | Breakfast, Made Fresh" },
-      { property: "og:description", content: "Fresh breakfast favourites, chai and coffee from Online Kosamba." },
+      { title: "Online Kosamba | Breakfast & Community" },
+      { name: "description", content: "Order fresh Kosamba breakfast favourites, chai and coffee, and share a note on the community board." },
+      { property: "og:title", content: "Online Kosamba | Breakfast & Community" },
+      { property: "og:description", content: "Fresh breakfast favourites and neighbourhood notes from Online Kosamba." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

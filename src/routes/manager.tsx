@@ -27,9 +27,9 @@ export const Route = createFileRoute("/manager")({
   head: () => ({
     meta: [
       { title: "Manager | Online Kosamba" },
-      { name: "description", content: "Manage Online Kosamba breakfast items, prices, availability and WhatsApp orders." },
+      { name: "description", content: "Manage Online Kosamba breakfast items, WhatsApp orders, and community posts." },
       { property: "og:title", content: "Manager | Online Kosamba" },
-      { property: "og:description", content: "Manage the Online Kosamba breakfast menu and order contact." },
+      { property: "og:description", content: "Manage the Online Kosamba breakfast menu, order contact, and community posts." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
