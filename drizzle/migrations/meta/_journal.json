@@ -29,6 +29,13 @@
       "when": 1796489674206,
       "tag": "0003_private_community_like_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796547442786,
+      "tag": "0004_limit_public_board_permissions",
+      "breakpoints": true
     }
   ]
 }

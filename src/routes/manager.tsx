@@ -63,7 +63,7 @@ function ManagerPage() {
     if (result.authorized) {
       setItems(result.items);
       setNumber(result.whatsappNumber);
-          setPosts(result.posts);
+      setPosts(result.posts);
     }
     setChecking(false);
   }
@@ -145,6 +145,17 @@ function ManagerPage() {
       setMessage("Menu item removed.");
     } catch {
       setMessage("Could not remove this item.");
+    }
+  }
+
+  async function handleRemovePost(id: string) {
+    if (!window.confirm("Remove this community post?")) return;
+    try {
+      await deletePost({ data: { id } });
+      setPosts((current) => current.filter((post) => post.id !== id));
+      setMessage("Community post removed.");
+    } catch {
+      setMessage("Could not remove this community post.");
     }
   }
 
@@ -241,17 +252,6 @@ function ManagerPage() {
     </main>
   );
 }
-
-  async function handleRemovePost(id: string) {
-    if (!window.confirm("Remove this community post?")) return;
-    try {
-      await deletePost({ data: { id } });
-      setPosts((current) => current.filter((post) => post.id !== id));
-      setMessage("Community post removed.");
-    } catch {
-      setMessage("Could not remove this community post.");
-    }
-  }
 
 function ManagerItem({ item, onSave, onToggle, onRemove }: {
   item: MenuItem;

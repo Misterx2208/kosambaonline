@@ -10,6 +10,7 @@ import { COMMUNITY_POST_MAX_LENGTH, communityPostSchema } from "@/lib/community-
 type CommunityPost = Tables<"community_posts">;
 
 const visitorIdKey = "kosamba-community-visitor-id";
+const likedPostIdsKey = "kosamba-community-liked-posts";
 const visitorIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getVisitorId() {
@@ -31,6 +32,16 @@ function getVisitorId() {
   return visitorId;
 }
 
+function getLikedPostIds() {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(likedPostIdsKey) ?? "[]");
+    if (Array.isArray(stored)) return stored.filter((id): id is string => typeof id === "string");
+  } catch {
+    // A malformed saved list should not prevent the board from loading.
+  }
+  return [];
+}
+
 function formatPostDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
@@ -49,22 +60,9 @@ export function CommunityBoard({ initialPosts }: { initialPosts: CommunityPost[]
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    let active = true;
     const currentVisitorId = getVisitorId();
     setVisitorId(currentVisitorId);
-
-    void supabase
-      .from("community_post_likes")
-      .select("post_id")
-      .eq("visitor_id", currentVisitorId)
-      .then(({ data, error }) => {
-        if (!active || error) return;
-        setLikedPostIds(new Set((data ?? []).map((like) => like.post_id)));
-      });
-
-    return () => {
-      active = false;
-    };
+    setLikedPostIds(new Set(getLikedPostIds()));
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -104,7 +102,13 @@ export function CommunityBoard({ initialPosts }: { initialPosts: CommunityPost[]
         .insert({ post_id: post.id, visitor_id: visitorId });
       if (error && error.code !== "23505") throw new Error("Like could not be saved.");
 
-      setLikedPostIds((current) => new Set(current).add(post.id));
+      const updatedLikedPostIds = new Set(likedPostIds).add(post.id);
+      setLikedPostIds(updatedLikedPostIds);
+      try {
+        window.localStorage.setItem(likedPostIdsKey, JSON.stringify([...updatedLikedPostIds]));
+      } catch {
+        // The database still protects this visitor ID from a duplicate like.
+      }
       const { data } = await supabase
         .from("community_posts")
         .select("like_count")
