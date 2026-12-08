@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Coffee, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, Clock3, Coffee, Leaf, Minus, Plus, ShoppingBag, Utensils } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import breakfastPhoto from "@/assets/kosamba-breakfast.jpg";
@@ -109,14 +109,18 @@ function Index() {
           </div>
         </header>
 
-        <section className="relative isolate min-h-[31rem] overflow-hidden border-b border-border md:min-h-[36rem]">
+        <section className="relative isolate min-h-[31rem] overflow-hidden border-b border-border sm:min-h-[34rem] md:min-h-[36rem]">
           <img src={breakfastPhoto} alt="Fresh poha and a glass of chai at Online Kosamba" width={1280} height={960} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
-          <div aria-hidden="true" className="absolute inset-0 bg-foreground/55" />
-          <div className="relative mx-auto flex min-h-[31rem] max-w-7xl items-end px-5 pb-12 pt-16 sm:px-8 md:min-h-[36rem] md:pb-16">
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/20 to-foreground/5" />
+          <div className="relative mx-auto flex min-h-[31rem] max-w-7xl items-end px-5 pb-12 pt-16 sm:min-h-[34rem] sm:px-8 md:min-h-[36rem] md:pb-16">
             <div className="max-w-3xl text-background">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-background/80">Fresh mornings, Kosamba style</p>
-              <h1 className="font-display text-6xl font-bold leading-none">Only Breakfast</h1>
-              <p className="mt-5 max-w-md text-base leading-7 text-background/90">Home delivery 8:00 AM to 10:00 AM.</p>
+              <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-background/90">
+                <span className="h-px w-8 bg-accent" />Fresh mornings, Kosamba style
+              </p>
+              <h1 className="font-display text-5xl font-bold leading-none sm:text-6xl md:text-7xl">Only Breakfast</h1>
+              <p className="mt-5 flex items-center gap-2 text-base leading-7 text-background/95">
+                <Clock3 className="size-4 shrink-0" aria-hidden="true" />Home delivery 8:00 AM to 10:00 AM.
+              </p>
               <Button asChild size="lg" className="mt-7">
                 <a href="#menu">Explore breakfast <ArrowRight /></a>
               </Button>
@@ -124,12 +128,46 @@ function Index() {
           </div>
         </section>
 
-        <section id="menu" className="border-t border-border pb-24 pt-10">
+        <section id="menu" className="border-t border-border pb-24 pt-10 sm:pt-14">
           <div className="flex flex-wrap items-end justify-between gap-5">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Made for your morning</p><h2 className="mt-2 font-display text-3xl font-bold">Breakfast menu</h2></div>
+            <div>
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-1 w-7 rounded-full bg-primary" />Made for your morning</p>
+              <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Breakfast menu</h2>
+            </div>
             {categories.length > 0 && <div className="flex max-w-full gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Breakfast categories"><Button type="button" role="tab" aria-selected={currentCategory === ALL_ITEMS_CATEGORY} variant={currentCategory === ALL_ITEMS_CATEGORY ? "default" : "secondary"} size="sm" className="shrink-0" onClick={() => setSelectedCategory(ALL_ITEMS_CATEGORY)}>All items</Button>{categories.map((category) => <Button key={category} type="button" role="tab" aria-selected={currentCategory === category} variant={currentCategory === category ? "default" : "secondary"} size="sm" className="shrink-0" onClick={() => setSelectedCategory(category)}>{category}</Button>)}</div>}
           </div>
-          {categoryItems.length > 0 ? <div className="mt-7 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">{categoryItems.map((item) => <article key={item.id} className="flex min-h-32 items-center justify-between gap-4 border-b border-border py-5"><div className="min-w-0"><h3 className="font-display text-lg font-semibold">{item.name}</h3><p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{item.description}</p><p className="mt-2 text-sm font-semibold">₹{item.price.toFixed(2)}</p></div><div className="flex shrink-0 items-center gap-2">{(cart[item.id] ?? 0) > 0 && <><Button size="icon" variant="outline" aria-label={`Remove one ${item.name}`} onClick={() => changeQuantity(item.id, -1)}><Minus /></Button><span className="min-w-5 text-center text-sm font-semibold">{cart[item.id]}</span></>}<Button size="icon" variant={(cart[item.id] ?? 0) > 0 ? "secondary" : "default"} aria-label={`Add ${item.name} to basket`} onClick={() => changeQuantity(item.id, 1)}><Plus /></Button></div></article>)}</div> : <div className="py-14 text-center text-muted-foreground">The menu is being prepared. Check back soon.</div>}
+          {categoryItems.length > 0 ? (
+            <div className="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3">
+              {categoryItems.map((item) => {
+                const categoryName = item.category.toLowerCase();
+                const CategoryIcon = categoryName.includes("tea") || categoryName.includes("coffee")
+                  ? Coffee
+                  : categoryName.includes("local") || categoryName.includes("favourite")
+                    ? Leaf
+                    : Utensils;
+
+                return (
+                  <article key={item.id} className="flex min-h-48 flex-col rounded-md border border-border bg-card p-4 transition-colors hover:border-primary/45 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-accent/70 text-accent-foreground">
+                        <CategoryIcon className="size-5" aria-hidden="true" />
+                      </div>
+                      <span className="max-w-[65%] truncate pt-1 text-right text-xs font-medium text-muted-foreground">{item.category}</span>
+                    </div>
+                    <h3 className="mt-4 font-display text-lg font-bold leading-snug">{item.name}</h3>
+                    {item.description && <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{item.description}</p>}
+                    <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+                      <p className="text-lg font-bold text-primary">₹{item.price.toFixed(2)}</p>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {(cart[item.id] ?? 0) > 0 && <><Button size="icon" variant="outline" aria-label={`Remove one ${item.name}`} onClick={() => changeQuantity(item.id, -1)}><Minus className="size-4" /></Button><span className="min-w-5 text-center text-sm font-semibold tabular-nums">{cart[item.id]}</span></>}
+                        <Button size="icon" variant={(cart[item.id] ?? 0) > 0 ? "secondary" : "default"} aria-label={`Add ${item.name} to basket`} onClick={() => changeQuantity(item.id, 1)}><Plus className="size-4" /></Button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : <div className="py-14 text-center text-muted-foreground">The menu is being prepared. Check back soon.</div>}
         </section>
       </div>
 

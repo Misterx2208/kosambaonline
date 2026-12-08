@@ -160,11 +160,11 @@ export function CommunityBoard({ initialPosts }: { initialPosts: CommunityPost[]
 
         <div aria-label="Community posts" className="min-w-0">
           {posts.length > 0 ? (
-            <div className="divide-y divide-border">
+            <div className="grid gap-3">
               {posts.map((post) => {
                 const liked = likedPostIds.has(post.id);
                 return (
-                  <article key={post.id} className="py-5 first:pt-0 last:pb-0">
+                  <article key={post.id} className="rounded-md border border-border bg-card px-4 py-4">
                     <div className="flex items-center gap-3">
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                         <UsersRound className="size-4" />
